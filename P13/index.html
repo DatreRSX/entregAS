@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Práctica 13 · El laboratorio de prompts — David Mendo (Grupo 3)</title>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --blue: #2c5e8a;
+      --blue-light: #ebf3fa;
+      --bg: #f4f7fa;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #52606d;
+      --border: #d9e2ec;
+      --zebra: #f8fafc;
+      --green-bg: #e6f4ea;
+      --green-text: #1e6b3a;
+      --red-bg: #fde8e8;
+      --red-text: #9b1c1c;
+      --amber-bg: #fff6e0;
+      --amber-border: #d9822b;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(27, 54, 93, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Portada / Hero */
+    header.hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      color: #ffffff;
+      padding: 3.5rem 1.5rem 3rem;
+    }
+
+    .hero-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p.subtitle {
+      margin: 0 0 2rem;
+      max-width: 760px;
+      font-size: 1.08rem;
+      color: #dce9f7;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .meta-card {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .meta-card span.label {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #c5dcf5;
+      margin-bottom: 0.2rem;
+    }
+
+    .meta-card strong {
+      font-size: 0.96rem;
+      color: #ffffff;
+    }
+
+    /* Barra de navegación */
+    nav.toc {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .toc-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .toc a {
+      text-decoration: none;
+      color: var(--navy);
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .toc a:hover,
+    .toc a:focus {
+      background-color: var(--blue-light);
+      color: var(--blue);
+    }
+
+    /* Contenido principal */
+    main {
+      max-width: 1040px;
+      margin: 2rem auto 3.5rem;
+      padding: 0 1.25rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.85rem 2rem;
+      margin-bottom: 1.75rem;
+      scroll-margin-top: 4.5rem;
+    }
+
+    h2 {
+      margin: 0 0 1rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 2px solid var(--navy);
+      color: var(--navy);
+      font-size: 1.4rem;
+      line-height: 1.25;
+    }
+
+    h3 {
+      margin: 1.4rem 0 0.65rem;
+      color: var(--blue);
+      font-size: 1.1rem;
+    }
+
+    p {
+      margin: 0 0 0.85rem;
+    }
+
+    a {
+      color: var(--blue);
+    }
+
+    /* Bloques de prompt */
+    .prompt-box {
+      background: var(--blue-light);
+      border-left: 5px solid var(--blue);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0 1.2rem;
+    }
+
+    .prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .prompt-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--navy);
+    }
+
+    .copy-btn {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--blue);
+    }
+
+    .prompt-content {
+      margin: 0;
+      font-size: 0.95rem;
+      white-space: pre-line;
+      color: var(--text);
+    }
+
+    .response-box {
+      background: var(--zebra);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.95rem;
+    }
+
+    .note-box {
+      background: var(--amber-bg);
+      border-left: 5px solid var(--amber-border);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 0.9rem 1.15rem;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+    }
+
+    /* Tablas */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      background: var(--navy);
+      color: #ffffff;
+      text-align: left;
+      padding: 0.7rem 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 0.65rem 0.8rem;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--zebra);
+    }
+
+    tbody tr.total-row td {
+      background: var(--blue-light);
+      font-weight: 700;
+      color: var(--navy);
+      border-top: 2px solid var(--navy);
+    }
+
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Listas */
+    ul.clean-list {
+      margin: 0.5rem 0 1rem;
+      padding-left: 1.25rem;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .badge-err {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .conclusion-box {
+      background: var(--blue-light);
+      border: 1px solid #c5dcf5;
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .word-count {
+      margin-top: 0.65rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.75rem 1rem 2.5rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 1.25rem 1.1rem;
+      }
+      header.hero {
+        padding: 2.25rem 1.1rem 2rem;
+      }
+    }
+
+    @media print {
+      nav.toc, .copy-btn {
+        display: none;
+      }
+      body {
+        background: #ffffff;
+      }
+      section.card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-kicker">IA de cero a modelo propio · Módulo 13</div>
+      <h1>Práctica 13. El laboratorio de prompts</h1>
+      <p class="subtitle">
+        Escenario del Grupo 3: Menú semanal para una familia de cuatro personas con una persona celíaca y presupuesto máximo estricto de 110 € a la semana.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-card">
+          <span class="label">Alumno</span>
+          <strong>David Mendo</strong>
+        </div>
+        <div class="meta-card">
+          <span class="label">Grupo</span>
+          <strong>Grupo 3</strong>
+        </div>
+        <div class="meta-card">
+          <span class="label">Asistentes evaluados</span>
+          <strong>Gemini &amp; ChatGPT (GPT-4o)</strong>
+        </div>
+        <div class="meta-card">
+          <span class="label">Restricción obligatoria</span>
+          <strong>Máx. 110 € / semana</strong>
+        </div>
+        <div class="meta-card">
+          <span class="label">Fecha</span>
+          <strong>17 de diciembre de 2026</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Índice de secciones">
+    <div class="toc-inner">
+      <a href="#paso-1">1. Prompt débil</a>
+      <a href="#paso-2">2. Estructurado</a>
+      <a href="#paso-3">3. Meta-prompt</a>
+      <a href="#paso-4">4. ChatGPT (GPT-4o)</a>
+      <a href="#paso-5">5. Rúbrica</a>
+      <a href="#paso-6">6. Verificación</a>
+      <a href="#paso-7">7. Comprobación Grupo 3</a>
+      <a href="#paso-8">8. Conclusión</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- 1. PROMPT DÉBIL -->
+    <section id="paso-1" class="card">
+      <h2>1. Prompt débil (Asistente 1: Google Gemini)</h2>
+      <div class="prompt-box">
+        <div class="prompt-header">
+          <span class="prompt-title">Prompt utilizado (1 línea)</span>
+          <button class="copy-btn" onclick="copyPrompt('p1', this)">Copiar prompt</button>
+        </div>
+        <p id="p1" class="prompt-content">Haz un menú semanal para una familia de cuatro con una persona celíaca.</p>
+      </div>
+
+      <h3>Respuesta obtenida</h3>
+      <div class="response-box">
+        <p><strong>Lunes:</strong> Comida: Lentejas con verduras. Cena: Tortilla francesa con ensalada.</p>
+        <p><strong>Martes:</strong> Comida: Pollo al horno con patatas. Cena: Crema de calabacín y pescado a la plancha.</p>
+        <p><strong>Miércoles:</strong> Comida: Arroz con verduras. Cena: Revuelto de champiñones.</p>
+        <p><strong>Jueves:</strong> Comida: Garbanzos con espinacas. Cena: Pechuga de pavo a la plancha con tomate.</p>
+        <p><strong>Viernes:</strong> Comida: Merluza al horno con ensalada. Cena: Pizza sin gluten casera.</p>
+        <p><strong>Sábado:</strong> Comida: Paella mixta. Cena: Quesadillas con tortillas de maíz.</p>
+        <p><strong>Domingo:</strong> Comida: Pasta sin gluten a la boloñesa. Cena: Sopa de verduras y fruta.</p>
+        <p style="margin-bottom:0;"><em>Nota final del asistente: asegúrate de comprar ingredientes certificados sin gluten y evitar la contaminación cruzada.</em></p>
+      </div>
+
+      <p><strong>Análisis crítico:</strong> La respuesta es excesivamente genérica. Omite desayunos y meriendas, no incluye lista de la compra ni estimación de costes (por lo que no garantiza cumplir el límite de 110 €), y propone elaboraciones como paella mixta o pizza sin gluten casera sin tener en cuenta el tiempo disponible ni el presupuesto familiar.</p>
+    </section>
+
+    <!-- 2. PROMPT ESTRUCTURADO -->
+    <section id="paso-2" class="card">
+      <h2>2. Prompt estructurado (R-T-F con restricciones)</h2>
+      <div class="prompt-box">
+        <div class="prompt-header">
+          <span class="prompt-title">Prompt estructurado (Asistente 1: Google Gemini)</span>
+          <button class="copy-btn" onclick="copyPrompt('p2', this)">Copiar prompt</button>
+        </div>
+        <p id="p2" class="prompt-content">Rol: Actúa como nutricionista especializado en enfermedad celíaca y economía doméstica en España.
+Tarea: Diseña un menú semanal completo (desayuno, comida y cena, de lunes a domingo) para una familia de 4 personas (2 adultos y 2 adolescentes) en la que una persona es celíaca, haciendo que toda la familia coma los mismos platos principales para ahorrar dinero y evitar contaminación cruzada.
+Formato: 1) Una tabla con el menú semanal (Día, Desayuno, Comida, Cena). 2) Una tabla con la lista de la compra agrupada por categorías con cantidades y precio estimado en supermercados de España, indicando el total final. 3) Una lista de 3 consejos prácticos para evitar la contaminación cruzada en casa.
+Restricciones:
+- Presupuesto máximo estricto de 110 € a la semana (restricción obligatoria).
+- Todas las comidas y cenas deben poder cocinarse en menos de 30 minutos y basarse en alimentos naturalmente sin gluten siempre que sea posible.</p>
+      </div>
+
+      <h3>Respuesta obtenida: menú semanal</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Día</th>
+              <th>Desayuno</th>
+              <th>Comida</th>
+              <th>Cena</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Lunes</strong></td><td>Leche, tostadas sin gluten con aceite y fruta</td><td>Lentejas estofadas con arroz y zanahoria</td><td>Tortilla de patata y cebolla con ensalada</td></tr>
+            <tr><td><strong>Martes</strong></td><td>Yogur natural sin gluten con fruta y tortitas de maíz</td><td>Pechuga de pollo a la plancha con patatas al microondas</td><td>Crema de calabacín y huevo cocido</td></tr>
+            <tr><td><strong>Miércoles</strong></td><td>Leche y galletas sin gluten con plátano</td><td>Macarrones de maíz sin gluten con boloñesa casera</td><td>Merluza a la plancha con ensalada de tomate</td></tr>
+            <tr><td><strong>Jueves</strong></td><td>Leche, pan sin gluten con queso y manzana</td><td>Arroz a la cubana (arroz, tomate frito SG y huevo)</td><td>Pechuga de pollo salteada con pimiento y cebolla</td></tr>
+            <tr><td><strong>Viernes</strong></td><td>Yogur natural sin gluten con tortitas de maíz y fruta</td><td>Garbanzos salteados con atún y tomate</td><td>Tortilla francesa con queso rallado SG y ensalada</td></tr>
+            <tr><td><strong>Sábado</strong></td><td>Leche y tostadas sin gluten con tomate y aceite</td><td>Pollo guisado rápido con zanahoria y patata</td><td>Merluza al horno/airfryer con calabacín</td></tr>
+            <tr><td><strong>Domingo</strong></td><td>Leche, galletas sin gluten y fruta</td><td>Pasta sin gluten con atún, tomate frito y queso</td><td>Revuelto de verduras con pan sin gluten</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Lista de la compra estimada</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Productos y cantidades</th>
+              <th class="num">Precio est.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Pechuga de pollo (2 kg: 13,00 €), merluza congelada (1 kg: 9,50 €), carne picada mixta (1 kg: 8,50 €), huevos (2 docenas: 5,00 €)</td><td class="num">36,00 €</td></tr>
+            <tr><td><strong>Frutas y verduras</strong></td><td>Patatas (3 kg: 4,50 €), fruta variada de temporada (4 kg: 8,00 €), verdura variada: calabacín, zanahoria, cebolla, tomate, lechuga y pimiento (14,00 €)</td><td class="num">26,50 €</td></tr>
+            <tr><td><strong>Lácteos y básicos</strong></td><td>Leche (6 L: 6,00 €), yogures naturales sin gluten (pack 12: 3,50 €), queso rallado sin gluten (2,50 €), aceite (parte proporcional semanal: 5,00 €)</td><td class="num">17,00 €</td></tr>
+            <tr><td><strong>Despensa y sin gluten</strong></td><td>Arroz (1 kg: 1,50 €), legumbres cocidas/secas (3,00 €), pasta sin gluten (2 paquetes: 4,00 €), pan de molde sin gluten (2 paquetes: 6,50 €), tortitas de maíz y galletas sin gluten (4,50 €), tomate frito sin gluten (2 bricks: 2,50 €), atún al natural (pack 6: 5,50 €)</td><td class="num">27,50 €</td></tr>
+            <tr class="total-row"><td>TOTAL SEMANAL</td><td>Cumple la restricción obligatoria (&le; 110 €)</td><td class="num">107,00 €</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Consejos contra la contaminación cruzada</h3>
+      <ul class="clean-list">
+        <li><strong>Tostadora exclusiva:</strong> Usar una tostadora dedicada o bolsas protectoras para el pan sin gluten.</li>
+        <li><strong>Utensilios no porosos:</strong> Evitar tablas y cucharas de madera; utilizar plástico, silicona o acero inoxidable bien lavados.</li>
+        <li><strong>Almacenamiento superior:</strong> Guardar los productos sin gluten en las baldas superiores de la despensa para evitar caídas de migas.</li>
+      </ul>
+    </section>
+
+    <!-- 3. META-PROMPT -->
+    <section id="paso-3" class="card">
+      <h2>3. Meta-prompt (Asistente 1: Google Gemini)</h2>
+
+      <h3>3.1. Petición inicial de meta-prompt</h3>
+      <div class="prompt-box">
+        <div class="prompt-header">
+          <span class="prompt-title">Petición al asistente</span>
+          <button class="copy-btn" onclick="copyPrompt('p3a', this)">Copiar petición</button>
+        </div>
+        <p id="p3a" class="prompt-content">Quiero que me ayudes a diseñar un menú semanal para una familia de cuatro personas con una persona celíaca y un presupuesto máximo de 110 € a la semana. Antes de nada, hazme todas las preguntas que necesites (como máximo 8). Después, cuando te conteste, escribe tú el mejor prompt posible para conseguirlo.</p>
+      </div>
+
+      <h3>3.2. Preguntas del asistente y respuestas proporcionadas</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pregunta formulada por el asistente</th>
+              <th>Respuesta proporcionada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1</strong></td><td>¿Qué edades tienen los 4 miembros de la familia?</td><td>2 adultos y 2 adolescentes (15 y 17 años).</td></tr>
+            <tr><td><strong>2</strong></td><td>¿Qué comidas queréis incluir cada día?</td><td>Desayuno, comida, merienda y cena, de lunes a domingo.</td></tr>
+            <tr><td><strong>3</strong></td><td>¿Toda la familia comerá sin gluten o habrá platos separados?</td><td>Toda la familia comerá los mismos platos principales sin gluten para ahorrar y evitar contaminación cruzada.</td></tr>
+            <tr><td><strong>4</strong></td><td>¿Hay alguna otra alergia, intolerancia o alimento que no guste?</td><td>No hay otras alergias; evitar vísceras y coliflor.</td></tr>
+            <tr><td><strong>5</strong></td><td>¿En qué tipo de supermercado compráis habitualmente?</td><td>Supermercados habituales en España (Mercadona, Lidl, Carrefour o similar).</td></tr>
+            <tr><td><strong>6</strong></td><td>¿De cuánto tiempo disponéis para cocinar entre semana?</td><td>Máximo 30 minutos por comida entre semana; el fin de semana hasta 45 minutos.</td></tr>
+            <tr><td><strong>7</strong></td><td>¿Qué electrodomésticos o recursos tenéis en cocina?</td><td>Vitrocerámica, horno, microondas y congelador.</td></tr>
+            <tr><td><strong>8</strong></td><td>¿Qué formato exacto necesitáis en la respuesta?</td><td>Tabla de menú semanal, tabla detallada de lista de la compra con precio por producto y total, coste por persona/día, protocolo anti-contaminación cruzada y trucos de aprovechamiento.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.3. Prompt final generado por el asistente</h3>
+      <div class="prompt-box">
+        <div class="prompt-header">
+          <span class="prompt-title">Prompt ejecutado en ambos asistentes (copiado literalmente sin saludos)</span>
+          <button class="copy-btn" onclick="copyPrompt('p3b', this)">Copiar prompt</button>
+        </div>
+        <p id="p3b" class="prompt-content">Actúa como un nutricionista dietista colegiado especializado en enfermedad celíaca y planificación de presupuestos familiares en España.
+
+Diseña un plan completo de alimentación semanal (de lunes a domingo) para una familia española de 4 personas (2 adultos y 2 adolescentes de 15 y 17 años), de las cuales 1 es celíaca. Toda la familia compartirá los mismos platos sin gluten para optimizar el presupuesto y minimizar el riesgo de contaminación cruzada.
+
+Restricciones obligatorias:
+1) Presupuesto máximo estricto de 110,00 € semanales a precios reales orientativos de supermercados en España (Mercadona/Lidl/Carrefour).
+2) Priorizar alimentos naturalmente sin gluten frente a ultraprocesados específicos.
+3) Tiempo máximo de cocina de 30 minutos entre semana (hasta 45 minutos en fin de semana).
+4) Sin vísceras ni coliflor.
+5) Incluir desayuno, comida, merienda y cena.
+
+Formato estricto de salida en 4 secciones:
+- Sección 1 — Menú semanal equilibrado: Tabla con columnas Día, Desayuno, Comida, Merienda y Cena.
+- Sección 2 — Lista de la compra detallada y presupuesto: Tabla por categorías indicando Producto, Cantidad aproximada y Precio estimado en euros, cerrando con el Total semanal, el coste por persona/semana y el coste por persona/día.
+- Sección 3 — Protocolo práctico contra la contaminación cruzada: 5 medidas concretas aplicables en una cocina doméstica con vitrocerámica, horno y microondas.
+- Sección 4 — Plan de aprovechamiento (batch cooking): 3 consejos específicos usando ingredientes del propio menú para ahorrar tiempo y no desperdiciar comida.</p>
+      </div>
+
+      <h3>3.4. Respuesta al Meta-prompt (Asistente 1: Google Gemini)</h3>
+      <p>El meta-prompt mejoró la versión estructurada al incorporar cuatro elementos que inicialmente habíamos olvidado: meriendas diarias para los adolescentes, desglose individual de 20 partidas, cálculo del coste por persona y día, y un plan de aprovechamiento.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Día</th>
+              <th>Desayuno</th>
+              <th>Comida</th>
+              <th>Merienda</th>
+              <th>Cena</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Lunes</strong></td><td>Leche y tostadas SG con aceite de oliva</td><td>Lentejas estofadas con arroz y zanahoria</td><td>Plátano y tortitas de maíz SG</td><td>Tortilla de patata y cebolla con ensalada</td></tr>
+            <tr><td><strong>Martes</strong></td><td>Yogur natural SG con manzana troceada</td><td>Pechuga de pollo a la plancha con patatas al microondas</td><td>Pan SG con queso</td><td>Crema de calabacín y puerro + huevo cocido</td></tr>
+            <tr><td><strong>Miércoles</strong></td><td>Leche y tortitas de maíz SG con naranja</td><td>Macarrones de maíz SG con boloñesa casera</td><td>Yogur natural SG</td><td>Merluza a la plancha con tomate aliñado</td></tr>
+            <tr><td><strong>Jueves</strong></td><td>Leche y tostadas SG con tomate rallado</td><td>Arroz a la cubana (arroz, tomate frito SG y huevo)</td><td>Fruta de temporada</td><td>Contramuslos de pollo salteados con pimiento</td></tr>
+            <tr><td><strong>Viernes</strong></td><td>Yogur natural SG con plátano</td><td>Garbanzos salteados con atún y tomate frito SG</td><td>Tortitas de maíz SG</td><td>Tortilla francesa con queso rallado SG y ensalada</td></tr>
+            <tr><td><strong>Sábado</strong></td><td>Leche y tostadas SG con aceite y tomate</td><td>Contramuslos guisados con patata y zanahoria</td><td>Manzana y yogur SG</td><td>Merluza al horno con calabacín y cebolla</td></tr>
+            <tr><td><strong>Domingo</strong></td><td>Leche y tostadas SG con queso</td><td>Pasta SG gratinada con atún, tomate y queso</td><td>Naranja y tortitas SG</td><td>Revuelto de verduras y huevo con ensalada</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th class="num">Precio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Pechuga de pollo fresca</td><td>1,8 kg</td><td class="num">11,70 €</td></tr>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Contramuslos de pollo deshuesados</td><td>1 kg</td><td class="num">6,20 €</td></tr>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Merluza congelada en filetes</td><td>1 kg</td><td class="num">9,50 €</td></tr>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Carne picada mixta (vacuno/cerdo)</td><td>0,8 kg</td><td class="num">6,80 €</td></tr>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Huevos frescos tamaño L</td><td>2 docenas (24 ud.)</td><td class="num">5,20 €</td></tr>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Atún claro al natural (sin gluten)</td><td>Pack 6 latas</td><td class="num">5,40 €</td></tr>
+            <tr><td><strong>Frutas y verduras</strong></td><td>Patatas para cocer y guisar</td><td>3 kg</td><td class="num">4,50 €</td></tr>
+            <tr><td><strong>Frutas y verduras</strong></td><td>Fruta de temporada (manzanas, plátanos, naranjas)</td><td>4,5 kg</td><td class="num">8,50 €</td></tr>
+            <tr><td><strong>Frutas y verduras</strong></td><td>Calabacín, zanahoria, cebolla, puerro y pimiento</td><td>3,5 kg surtido</td><td class="num">8,40 €</td></tr>
+            <tr><td><strong>Frutas y verduras</strong></td><td>Tomate de ensalada y lechuga / brotes</td><td>2 kg + 2 bolsas</td><td class="num">5,60 €</td></tr>
+            <tr><td><strong>Lácteos y refrigerados</strong></td><td>Leche semidesnatada</td><td>6 litros</td><td class="num">5,70 €</td></tr>
+            <tr><td><strong>Lácteos y refrigerados</strong></td><td>Yogur natural sin gluten</td><td>Pack 12 ud.</td><td class="num">3,40 €</td></tr>
+            <tr><td><strong>Lácteos y refrigerados</strong></td><td>Queso rallado emmental (etiquetado sin gluten)</td><td>2 bolsas (400 g)</td><td class="num">3,60 €</td></tr>
+            <tr><td><strong>Despensa naturalmente sin gluten</strong></td><td>Arroz redondo</td><td>1 kg</td><td class="num">1,45 €</td></tr>
+            <tr><td><strong>Despensa naturalmente sin gluten</strong></td><td>Lentejas y garbanzos cocidos (tarro)</td><td>4 tarros</td><td class="num">3,60 €</td></tr>
+            <tr><td><strong>Despensa naturalmente sin gluten</strong></td><td>Tomate frito (etiquetado sin gluten)</td><td>2 bricks (800 g)</td><td class="num">2,30 €</td></tr>
+            <tr><td><strong>Despensa naturalmente sin gluten</strong></td><td>Aceite de oliva virgen extra (parte proporcional semanal)</td><td>500 ml equiv.</td><td class="num">4,50 €</td></tr>
+            <tr><td><strong>Productos específicos sin gluten</strong></td><td>Pan de molde sin gluten</td><td>2 paquetes</td><td class="num">6,40 €</td></tr>
+            <tr><td><strong>Productos específicos sin gluten</strong></td><td>Pasta sin gluten (macarrones/espirales de maíz)</td><td>2 paquetes (1 kg)</td><td class="num">3,80 €</td></tr>
+            <tr><td><strong>Productos específicos sin gluten</strong></td><td>Tortitas de maíz sin gluten</td><td>2 paquetes</td><td class="num">2,20 €</td></tr>
+            <tr class="total-row">
+              <td>TOTAL SEMANAL</td>
+              <td>4 personas · 27,19 €/persona/semana · 3,88 €/persona/día</td>
+              <td>20 partidas</td>
+              <td class="num">108,75 €</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="clean-list">
+        <li><strong>Sección 3 — Protocolo contra la contaminación cruzada (5 medidas):</strong> 1) Superficies y tablas de plástico/cristal exclusivas o lavadas a fondo antes de cocinar. 2) Tostadora dedicada al pan sin gluten (o bolsas específicas). 3) Horno en modo calor arriba/abajo sin ventilador si hubiera alimentos con gluten, usando papel vegetal limpio. 4) Aceite limpio en sartén (no reutilizar aceite de rebozados con trigo). 5) Despensa con productos sin gluten en las baldas superiores y cerrados herméticamente.</li>
+        <li><strong>Sección 4 — Plan de aprovechamiento (batch cooking):</strong> 1) Cocer el domingo una base de 600 g de arroz blanco para las lentejas del lunes y el arroz a la cubana del jueves. 2) Preparar doble ración de sofrito de cebolla, pimiento y tomate frito sin gluten para la boloñesa del miércoles y los garbanzos del viernes. 3) Cocer patatas de más el martes al microondas para agilizar la tortilla o guisos.</li>
+      </ul>
+    </section>
+
+    <!-- 4. SEGUNDO ASISTENTE (CHATGPT) -->
+    <section id="paso-4" class="card">
+      <h2>4. Segundo asistente en la nube: ChatGPT (GPT-4o)</h2>
+      <p>Se ejecutó exactamente el mismo prompt del apartado 3.3 en <strong>ChatGPT (modelo GPT-4o)</strong>. El asistente respetó la estructura de 4 secciones y propuso un menú equilibrado y variado, pero cometió un error de suma de 5,00 € en el presupuesto total.</p>
+
+      <div class="note-box">
+        <strong>Hallazgo clave en la comparación:</strong> ChatGPT declaró un total semanal de <strong>107,40 €</strong>, pero al sumar manualmente sus 16 partidas el importe real asciende a <strong>112,40 €</strong>, superando en 2,40 € la restricción obligatoria de 110 €.
+      </div>
+
+      <h3>Sección 1 — Menú semanal propuesto por ChatGPT</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Día</th>
+              <th>Desayuno</th>
+              <th>Comida</th>
+              <th>Merienda</th>
+              <th>Cena</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Lunes</strong></td><td>Leche y pan SG con aceite de oliva</td><td>Arroz salteado con pollo y verduras</td><td>Manzana y yogur SG</td><td>Tortilla de calabacín con ensalada</td></tr>
+            <tr><td><strong>Martes</strong></td><td>Yogur natural SG con plátano</td><td>Lentejas rápidas con zanahoria y patata</td><td>Tortitas de arroz SG</td><td>Merluza a la plancha con tomate aliñado</td></tr>
+            <tr><td><strong>Miércoles</strong></td><td>Leche y tostadas SG con queso fresco</td><td>Macarrones de maíz SG con carne picada y tomate</td><td>Mandarina y tortitas SG</td><td>Revuelto de huevos con pimiento y cebolla</td></tr>
+            <tr><td><strong>Jueves</strong></td><td>Leche y tortitas de maíz SG</td><td>Garbanzos con atún, huevo cocido y tomate</td><td>Pera y yogur SG</td><td>Pechuga de pavo a la plancha con brócoli</td></tr>
+            <tr><td><strong>Viernes</strong></td><td>Yogur natural SG con manzana</td><td>Pollo al limón con arroz basmati</td><td>Pan SG con queso</td><td>Crema de calabacín y tortilla francesa</td></tr>
+            <tr><td><strong>Sábado</strong></td><td>Leche y tostadas SG con tomate</td><td>Ternera guisada rápida con patatas</td><td>Plátano y yogur SG</td><td>Merluza al horno con cebolla y pimiento</td></tr>
+            <tr><td><strong>Domingo</strong></td><td>Leche y pan SG con aceite</td><td>Pasta SG con atún, tomate y queso gratinado</td><td>Mandarina y tortitas SG</td><td>Ensalada completa con queso fresco y huevo</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Sección 2 — Lista de la compra y presupuesto propuesto por ChatGPT</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th class="num">Precio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Pechuga de pavo y pollo</td><td>2,2 kg</td><td class="num">14,50 €</td></tr>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Filetes de merluza congelada</td><td>1 kg</td><td class="num">9,80 €</td></tr>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Carne picada de ternera</td><td>0,8 kg</td><td class="num">8,20 €</td></tr>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Huevos tamaño L</td><td>2 docenas</td><td class="num">5,20 €</td></tr>
+            <tr><td><strong>Carnes, pescados y huevos</strong></td><td>Atún en aceite de oliva (sin gluten)</td><td>Pack 6 latas</td><td class="num">5,90 €</td></tr>
+            <tr><td><strong>Frutas y verduras</strong></td><td>Patatas</td><td>3 kg</td><td class="num">4,60 €</td></tr>
+            <tr><td><strong>Frutas y verduras</strong></td><td>Fruta variada (plátano, manzana, pera, mandarina)</td><td>5 kg</td><td class="num">9,50 €</td></tr>
+            <tr><td><strong>Frutas y verduras</strong></td><td>Verdura variada (brócoli, calabacín, zanahoria, cebolla, pimiento)</td><td>4 kg</td><td class="num">9,80 €</td></tr>
+            <tr><td><strong>Frutas y verduras</strong></td><td>Tomates y ensalada en bolsa</td><td>2 kg + 2 bolsas</td><td class="num">5,80 €</td></tr>
+            <tr><td><strong>Lácteos y refrigerados</strong></td><td>Leche semidesnatada</td><td>6 litros</td><td class="num">5,80 €</td></tr>
+            <tr><td><strong>Lácteos y refrigerados</strong></td><td>Yogur natural sin gluten</td><td>Pack 12 ud.</td><td class="num">3,60 €</td></tr>
+            <tr><td><strong>Lácteos y refrigerados</strong></td><td>Queso fresco y queso rallado sin gluten</td><td>500 g total</td><td class="num">4,50 €</td></tr>
+            <tr><td><strong>Despensa naturalmente sin gluten</strong></td><td>Arroz basmati y legumbres cocidas</td><td>1 kg + 4 tarros</td><td class="num">5,60 €</td></tr>
+            <tr><td><strong>Despensa naturalmente sin gluten</strong></td><td>Tomate frito sin gluten y aceite (parte proporcional)</td><td>2 bricks + 500 ml</td><td class="num">6,90 €</td></tr>
+            <tr><td><strong>Productos específicos sin gluten</strong></td><td>Pan de molde sin gluten (2 ud.) y pasta de maíz (2 ud.)</td><td>4 paquetes</td><td class="num">10,20 €</td></tr>
+            <tr><td><strong>Productos específicos sin gluten</strong></td><td>Tortitas de arroz/maíz sin gluten</td><td>2 paquetes</td><td class="num">2,50 €</td></tr>
+            <tr class="total-row">
+              <td>TOTAL DECLARADO POR CHATGPT</td>
+              <td>Indica 26,85 €/persona/sem · 3,84 €/persona/día (SUMA REAL: 112,40 €)</td>
+              <td>16 partidas</td>
+              <td class="num">107,40 €*</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="clean-list">
+        <li><strong>Sección 3 — Protocolo anti-contaminación cruzada:</strong> Propuso 5 medidas correctas: limpieza previa de encimeras, tostadora exclusiva, uso de papel de horno, separación de utensilios de madera y etiquetado visible en recipientes de la despensa.</li>
+        <li><strong>Sección 4 — Plan de aprovechamiento:</strong> Sugirió cocer arroz basmati para lunes y viernes, aprovechar el horno el sábado para asar verduras extra para el domingo y preparar crema de calabacín doble.</li>
+      </ul>
+    </section>
+
+    <!-- 5. RÚBRICA -->
+    <section id="paso-5" class="card">
+      <h2>5. Rúbrica de evaluación (puntuación de 1 a 5)</h2>
+      <p>Se definieron cuatro criterios propios puntuados de 1 (muy deficiente) a 5 (excelente):</p>
+      <ul class="clean-list">
+        <li><strong>Adaptación a la familia y celiaquía:</strong> Incluye las comidas pedidas para 4 personas, medidas prácticas para celíacos y respeta exclusiones (sin vísceras ni coliflor).</li>
+        <li><strong>Cumplimiento de restricciones:</strong> Respeta de forma real el tope de 110 €/semana, tiempos &le; 30 min entre semana y alimentos naturalmente sin gluten.</li>
+        <li><strong>Formato y claridad:</strong> Entrega exactamente las tablas y secciones solicitadas, listas para su uso directo.</li>
+        <li><strong>Coherencia de cifras y precios:</strong> Precios realistas en supermercados españoles y sumas aritméticas exactas sin errores.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Respuesta evaluada</th>
+              <th class="num">Adaptación celiaquía</th>
+              <th class="num">Cumple restricciones</th>
+              <th class="num">Formato pedido</th>
+              <th class="num">Cifras coherentes</th>
+              <th class="num">Total (/20)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Prompt débil (Gemini)</strong></td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">&mdash; (sin cifras)</td><td class="num"><strong>4</strong></td></tr>
+            <tr><td><strong>2. Estructurado (Gemini)</strong></td><td class="num">4</td><td class="num">5</td><td class="num">5</td><td class="num">5</td><td class="num"><strong>19</strong></td></tr>
+            <tr><td><strong>3. Meta-prompt (Gemini)</strong></td><td class="num">5</td><td class="num">5</td><td class="num">5</td><td class="num">5</td><td class="num"><strong>20</strong></td></tr>
+            <tr><td><strong>4. Meta-prompt (ChatGPT GPT-4o)</strong></td><td class="num">5</td><td class="num">4</td><td class="num">5</td><td class="num">3</td><td class="num"><strong>17</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. VERIFICACIÓN -->
+    <section id="paso-6" class="card">
+      <h2>6. Verificación de tres afirmaciones concretas</h2>
+      <p>Se verificaron tres afirmaciones concretas de las respuestas generadas, utilizando cálculo aritmético manual y dos fuentes externas oficiales:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Afirmación verificada</th>
+              <th>Fuente / Comprobación realizada</th>
+              <th>Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td>Presupuesto del meta-prompt en Gemini (108,75 €; 3,88 €/persona/día) frente al de ChatGPT (declara 107,40 €).</td>
+              <td>
+                Comprobación aritmética partida a partida:<br>
+                &bull; <strong>Gemini:</strong> 11,70 + 6,20 + 9,50 + 6,80 + 5,20 + 5,40 + 4,50 + 8,50 + 8,40 + 5,60 + 5,70 + 3,40 + 3,60 + 1,45 + 3,60 + 2,30 + 4,50 + 6,40 + 3,80 + 2,20 = <strong>108,75 €</strong> (108,75 / 28 = 3,88 €/día).<br>
+                &bull; <strong>ChatGPT:</strong> 14,50 + 9,80 + 8,20 + 5,20 + 5,90 + 4,60 + 9,50 + 9,80 + 5,80 + 5,80 + 3,60 + 4,50 + 5,60 + 6,90 + 10,20 + 2,50 = <strong>112,40 €</strong> (falla por 5,00 € y supera los 110 €).
+              </td>
+              <td>
+                <span class="badge badge-ok">Gemini: CORRECTO</span><br><br>
+                <span class="badge badge-err">ChatGPT: INCORRECTO</span>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td>Los productos etiquetados como «sin gluten» en España garantizan un límite legal inferior a 20 mg/kg (20 ppm) de gluten.</td>
+              <td>Fuente externa oficial: Agencia Española de Seguridad Alimentaria y Nutrición (AESAN) — Reglamento de Ejecución (UE) n.º 828/2014 (<a href="https://www.aesan.gob.es/AECOSAN/web/seguridad_alimentaria/subdetalle/gluten.htm" target="_blank" rel="noopener noreferrer">aesan.gob.es</a>).</td>
+              <td><span class="badge badge-ok">CORRECTO</span></td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td>Los alimentos frescos no procesados (carne, pescado sin rebozar, huevos, frutas, verduras, arroz y leche) son naturalmente sin gluten, mientras que los procesados requieren revisión de etiqueta.</td>
+              <td>Fuente externa oficial: Federación de Asociaciones de Celíacos de España (FACE) — Guía de la dieta sin gluten y clasificación de alimentos (<a href="https://celiacos.org/enfermedad-celiaca/dieta-sin-gluten/" target="_blank" rel="noopener noreferrer">celiacos.org</a>).</td>
+              <td><span class="badge badge-ok">CORRECTO</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. COMPROBACIÓN ESPECIAL GRUPO 3 -->
+    <section id="paso-7" class="card">
+      <h2>7. Comprobación especial del Grupo 3 (FACE y etiquetado real)</h2>
+      <p>De acuerdo con la tarjeta del Grupo 3, se seleccionaron tres productos procesados del menú susceptibles de contener gluten oculto o trazas (almidones, antiaglomerantes o harinas) y se comprobó su aptitud en el etiquetado oficial y los criterios de <a href="https://celiacos.org/" target="_blank" rel="noopener noreferrer">FACE</a>:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto del menú</th>
+              <th>Marca concreta revisada</th>
+              <th>Comprobación en FACE / etiquetado real</th>
+              <th>¿Es apto?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Tomate frito</strong></td>
+              <td>Tomate frito Hacendado (brick 400 g, Mercadona)</td>
+              <td>Ingredientes: tomate, aceite de girasol, azúcar, almidón modificado de maíz, sal y acidulante. El envase incluye de forma expresa la mención reglamentaria «Sin gluten» (&lt; 20 ppm) verificable en el catálogo oficial (<a href="https://tienda.mercadona.es/" target="_blank" rel="noopener noreferrer">tienda.mercadona.es</a>).</td>
+              <td><span class="badge badge-ok">SÍ, APTO</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. Queso rallado</strong></td>
+              <td>Queso rallado Emmental Hacendado (bolsa 200 g)</td>
+              <td>Utiliza almidón de patata como antiaglomerante (no de trigo) y lleva la mención expresa «Sin gluten» en el etiquetado nutricional oficial, cumpliendo los criterios de productos convencionales seguros de FACE (<a href="https://celiacos.org/enfermedad-celiaca/dieta-sin-gluten/" target="_blank" rel="noopener noreferrer">celiacos.org</a>).</td>
+              <td><span class="badge badge-ok">SÍ, APTO</span></td>
+            </tr>
+            <tr>
+              <td><strong>3. Pasta sin gluten</strong></td>
+              <td>Macarrones / Plumas Gallo Maíz Sin Gluten (400 g)</td>
+              <td>Elaborada con 100 % harina de maíz en planta dedicada; certificada con el símbolo internacional de la Espiga Barrada (ELS) gestionado en España por FACE (<a href="https://www.pastasgallo.es/productos/sin-gluten/" target="_blank" rel="noopener noreferrer">pastasgallo.es</a> y <a href="https://celiacos.org/" target="_blank" rel="noopener noreferrer">celiacos.org</a>).</td>
+              <td><span class="badge badge-ok">SÍ, APTO</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. CONCLUSIÓN -->
+    <section id="paso-8" class="card">
+      <h2>8. Conclusión</h2>
+      <div class="conclusion-box">
+        Los resultados de nuestra rúbrica demuestran que la mayor mejora proviene de estructurar el prompt con datos reales y restricciones claras: pasar del prompt débil (4/20) al estructurado (19/20) incorporó desayunos, lista de la compra ajustada a 110 € y medidas contra la contaminación cruzada. El meta-prompt en Gemini alcanzó 20/20 al añadir meriendas, desglose por producto, coste por persona y plan de aprovechamiento. Al ejecutar exactamente el mismo meta-prompt en ChatGPT (GPT-4o), obtuvo 17/20: presentó un menú muy variado y siguió bien el formato, pero falló en la suma del presupuesto (indicó 107,40 € cuando el total real era 112,40 €, superando el límite de 110 €). La verificación en FACE y el etiquetado real confirma que en celiaquía y presupuestos nunca debe confiarse a ciegas en la IA.
+      </div>
+      <p class="word-count">Extensión verificada: 130 palabras (límite máximo permitido: 150 palabras).</p>
+    </section>
+
+  </main>
+
+  <footer>
+    David Mendo · Grupo 3 · Práctica 13: El laboratorio de prompts · Módulo 13 (IA de cero a modelo propio)
+  </footer>
+
+  <script>
+    function copyPrompt(elementId, btn) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.innerText;
+        btn.innerText = "¡Copiado!";
+        setTimeout(() => { btn.innerText = original; }, 1600);
+      });
+    }
+  </script>
+
+</body>
+</html>
