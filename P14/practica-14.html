@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 14: Tu laboratorio de IA local · David Mendo (2.º ASIR)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #0f172a;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.1);
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --topbar-bg: rgba(255, 255, 255, 0.82);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --bg-code: #020617;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.14);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --ok-text: #86efac;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-text: #fcd34d;
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --err-text: #fca5a5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+      --topbar-bg: rgba(11, 17, 32, 0.82);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--teal));
+      z-index: 1000;
+      transition: width 0.08s linear;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.8rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.22rem 0.55rem;
+      border-radius: 7px;
+      letter-spacing: 0.04em;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .main-nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 9px;
+      transition: all 0.18s ease;
+    }
+    .main-nav a:hover {
+      color: var(--text);
+      background: var(--bg-subtle);
+    }
+    .main-nav a.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .theme-toggle {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 0.42rem 0.65rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      transition: all 0.18s ease;
+    }
+    .theme-toggle:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 2.25rem 2.25rem 2rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-md);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--teal));
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+    .hero h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1.03rem;
+      max-width: 78ch;
+    }
+
+    /* Meta & KPI Grids */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1.5rem;
+    }
+    .meta-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .meta-card .label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+    }
+    .meta-card .value {
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+    .kpi {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-num {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .kpi.teal .kpi-num { color: var(--teal); }
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      margin-top: 0.2rem;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .toc-title {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-soft);
+      margin-bottom: 0.65rem;
+    }
+    .toc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .toc-links a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 0.34rem 0.75rem;
+      border-radius: 999px;
+      transition: all 0.16s ease;
+    }
+    .toc-links a:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.85rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 5rem;
+    }
+    .card h2 {
+      margin: 0 0 1rem;
+      font-size: 1.38rem;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .card h3 {
+      margin: 1.5rem 0 0.6rem;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+    .card p { color: var(--text-muted); margin: 0 0 1rem; }
+    .card p strong { color: var(--text); }
+
+    /* Practice index cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .practice-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .practice-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+    .practice-card h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+    .practice-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+    .card-cta {
+      margin-top: 0.5rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 1rem 0 1.25rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.78rem 0.95rem;
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 0.75rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--primary-soft); }
+    .num { text-align: right; white-space: nowrap; }
+    .summary-row td {
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-weight: 700;
+      border-top: 2px solid var(--border-strong);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      width: fit-content;
+    }
+    .badge-info { background: var(--primary-soft); color: var(--primary); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-pending { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-err { background: var(--err-bg); color: var(--err-text); }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: var(--bg-subtle);
+      border-radius: 0 12px 12px 0;
+      padding: 1.1rem 1.3rem;
+      margin: 1.25rem 0;
+    }
+    .callout.teal { border-left-color: var(--teal); }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* Code */
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 0.12rem 0.38rem;
+      border-radius: 6px;
+      color: var(--text);
+    }
+    .code-wrap {
+      position: relative;
+      margin: 1rem 0 1.25rem;
+    }
+    pre {
+      margin: 0;
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 1.2rem 1.3rem;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      border: 1px solid var(--border-strong);
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* Sample grid */
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin: 1.1rem 0 1.25rem;
+    }
+    .sample-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .sample-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .sample-box h4 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .sample-box blockquote {
+      margin: 0.35rem 0 0;
+      padding-left: 0.85rem;
+      border-left: 3px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      white-space: pre-line;
+    }
+
+    /* Comparison bars */
+    .bars-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0 1.25rem;
+    }
+    .bar-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+    .bar-card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      margin-bottom: 0.75rem;
+    }
+    .bar-row { margin-bottom: 0.65rem; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--teal));
+    }
+    .bar-fill.secondary {
+      background: var(--text-soft);
+    }
+
+    /* Screenshots & Lightbox */
+    figure.screenshot {
+      margin: 1.25rem 0 0.25rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+    figure.screenshot img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto;
+      cursor: zoom-in;
+      border: 1px solid var(--border);
+      transition: transform 0.2s ease;
+    }
+    figure.screenshot img:hover {
+      transform: scale(1.006);
+    }
+    figure.screenshot figcaption {
+      margin-top: 0.65rem;
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 999;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Analysis box */
+    .analysis-box {
+      background: linear-gradient(135deg, var(--primary-soft), var(--teal-soft));
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 1.35rem 1.5rem;
+    }
+    .analysis-box p { color: var(--text); }
+    .analysis-box p:last-child { margin-bottom: 0; }
+
+    .muted { color: var(--text-soft); }
+    .small { font-size: 0.84rem; }
+
+    footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-soft);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 680px) {
+      .hero { padding: 1.5rem 1.25rem; }
+      .card { padding: 1.35rem 1.15rem; }
+      .topbar-inner { padding: 0.7rem 1rem; }
+    }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">2.º ASIR</span>
+        <span>Cuaderno de Prácticas</span>
+      </a>
+      <div class="nav-actions">
+        <nav class="main-nav">
+          <a href="index.html">Inicio</a>
+          <a class="active" href="practica-14.html">Práctica 14</a>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Práctica 14 · David Mendo · 2.º ASIR · Grupo 3</div>
+      <h1>Tu laboratorio de IA local</h1>
+      <p>
+        Instalación y validación de <strong>LM Studio</strong> en Kubuntu Linux ejecutando modelos
+        locales de la familia <strong>Gemma 4</strong> en formato GGUF (<code>Q4_K_M</code>).
+        Todas las cifras de memoria, rendimiento y respuestas incluidas se han medido directamente
+        contra la instancia local (<code>http://localhost:1234/v1</code> y CLI <code>lms</code>).
+      </p>
+      <div class="meta-grid">
+        <div class="meta-card">
+          <span class="label">Modelos del grupo</span>
+          <span class="value">Gemma 4 E2B y E4B (Q4_K_M)</span>
+        </div>
+        <div class="meta-card">
+          <span class="label">Ajuste general</span>
+          <span class="value">Think OFF (ON vs OFF en ap. 7)</span>
+        </div>
+        <div class="meta-card">
+          <span class="label">Entorno</span>
+          <span class="value">LM Studio 0.4.32-3 · Kubuntu 26.04.1</span>
+        </div>
+        <div class="meta-card">
+          <span class="label">Hardware</span>
+          <span class="value">Ryzen 7 5825U · Radeon Vega · 30 GiB</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resumen rápido de métricas clave -->
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-num">24,54 tok/s</div>
+        <div class="kpi-label">Velocidad media Gemma 4 E2B (1,88×)</div>
+      </div>
+      <div class="kpi teal">
+        <div class="kpi-num">13,02 tok/s</div>
+        <div class="kpi-label">Velocidad media Gemma 4 E4B</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num">+0,36 GiB</div>
+        <div class="kpi-label">Subida RAM en E2B (4K → 32K ctx)</div>
+      </div>
+      <div class="kpi teal">
+        <div class="kpi-num">+91,1 %</div>
+        <div class="kpi-label">Tiempo extra con Think ON en P4</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Índice de la práctica">
+      <span class="toc-title">Contenido de la práctica</span>
+      <div class="toc-links">
+        <a href="#sec-1">1. Hardware</a>
+        <a href="#sec-2">2. Carga y memoria</a>
+        <a href="#sec-3">3. Benchmark 5×3</a>
+        <a href="#sec-4">4. Muestreo</a>
+        <a href="#sec-5">5. Reglamento</a>
+        <a href="#sec-6">6. Preset ASIR</a>
+        <a href="#sec-7">7. Experimento Think</a>
+        <a href="#sec-final">Análisis final</a>
+      </div>
+    </nav>
+
+    <!-- APARTADO 1 -->
+    <section class="card" id="sec-1">
+      <h2><span class="sec-num">1</span> Hardware y entorno de ejecución</h2>
+      <p>
+        Se ha instalado la versión oficial <strong>LM Studio 0.4.32-3</strong> (AppImage
+        <code>x86_64</code> con runtime <code>type2-runtime</code> estático) en
+        <code>~/Aplicaciones/LM-Studio/</code> junto con un lanzador de escritorio en
+        <code>~/.local/share/applications/lm-studio.desktop</code>. No ha sido necesario instalar
+        <code>libfuse2t64</code> ni añadir <code>--no-sandbox</code>, ya que en este sistema
+        <code>kernel.apparmor_restrict_unprivileged_userns = 0</code>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Componente</th>
+              <th>Valor detectado en el equipo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sistema operativo</strong></td>
+              <td>Kubuntu / Ubuntu 26.04.1 LTS (<code>Resolute Raccoon</code>), <code>x86_64</code></td>
+            </tr>
+            <tr>
+              <td><strong>Procesador (CPU)</strong></td>
+              <td>AMD Ryzen 7 5825U with Radeon Graphics (8 núcleos / 16 hilos)</td>
+            </tr>
+            <tr>
+              <td><strong>Gráfica (GPU)</strong></td>
+              <td>AMD Barcelo integrada · AMD Radeon Graphics (<code>RADV RENOIR</code>, Vulkan 1.4.354)</td>
+            </tr>
+            <tr>
+              <td><strong>Memoria RAM</strong></td>
+              <td>30 GiB totales (~27 GiB disponibles en reposo; sin swap)</td>
+            </tr>
+            <tr>
+              <td><strong>Almacenamiento libre</strong></td>
+              <td>808 GiB disponibles en <code>/</code></td>
+            </tr>
+            <tr>
+              <td><strong>Modelos descargados</strong></td>
+              <td>
+                <code>google/gemma-4-e2b</code> (<code>gemma-4-E2B-it-Q4_K_M.gguf</code> 3,2 GiB + <code>mmproj</code> 942 MiB = 4,41 GB)<br />
+                <code>google/gemma-4-e4b</code> (<code>gemma-4-E4B-it-Q4_K_M.gguf</code> 5,0 GiB + <code>mmproj</code> 946 MiB = 6,33 GB)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="screenshot">
+        <img src="assets/img/p14/captura-1-hardware.png" alt="Captura del panel de hardware en LM Studio" />
+        <figcaption>Figura 1. Detección de CPU, RAM y backend GPU (Vulkan/AMD) en LM Studio. (Haz clic para ampliar)</figcaption>
+      </figure>
+    </section>
+
+    <!-- APARTADO 2 -->
+    <section class="card" id="sec-2">
+      <h2><span class="sec-num">2</span> Carga de modelos, estimación de memoria y caché KV</h2>
+      <p>
+        Estimación obtenida directamente desde LM Studio mediante
+        <code>lms load &lt;modelo&gt; --context-length &lt;ctx&gt; --estimate-only</code>
+        y contrastada en el panel de carga de la aplicación:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modelo (Q4_K_M, GGUF)</th>
+              <th class="num">Tamaño en disco</th>
+              <th class="num">Memoria estimada<br />4 096 tokens</th>
+              <th class="num">Memoria estimada<br />32 768 tokens</th>
+              <th class="num">Incremento<br />(×8 contexto)</th>
+              <th class="num">Tiempo de carga<br />(4 096 ctx)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Gemma 4 E2B</strong> (<code>google/gemma-4-e2b</code>)</td>
+              <td class="num">4,41 GB (4,11 GiB)</td>
+              <td class="num"><strong>4,38 GiB</strong></td>
+              <td class="num"><strong>4,74 GiB</strong></td>
+              <td class="num">+0,36 GiB (+8,2 %)</td>
+              <td class="num">3,81 s</td>
+            </tr>
+            <tr>
+              <td><strong>Gemma 4 E4B</strong> (<code>google/gemma-4-e4b</code>)</td>
+              <td class="num">6,33 GB (5,89 GiB)</td>
+              <td class="num"><strong>6,41 GiB</strong></td>
+              <td class="num"><strong>7,83 GiB</strong></td>
+              <td class="num">+1,42 GiB (+22,2 %)</td>
+              <td class="num">4,82 s</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="muted small">
+        Nota: LM Studio asigna la misma cifra a <em>Estimated GPU Memory</em> y <em>Estimated Total Memory</em>
+        porque en esta APU la gráfica integrada AMD Radeon comparte la memoria RAM del sistema (30 GiB).
+      </p>
+
+      <div class="callout teal">
+        <p><strong>¿Qué es la caché KV y por qué Gemma 4 crece tan poco al aumentar el contexto?</strong></p>
+        <p>
+          Durante la generación autorregresiva, los modelos <em>Transformer</em> almacenan en memoria
+          los vectores <strong>Key (K)</strong> y <strong>Value (V)</strong> ya calculados para cada
+          token previo en cada capa de atención. Así evitan recalcular toda la secuencia al generar
+          cada token nuevo. En un <em>Transformer</em> clásico donde todas las capas usan atención
+          global completa, la caché KV crece de forma lineal con la longitud de contexto en
+          <strong>todas</strong> las capas.
+        </p>
+        <p>
+          En cambio, <strong>Gemma 4</strong> combina una mayoría de capas con
+          <strong>atención de ventana deslizante (<em>sliding window attention</em>)</strong> —cuya
+          caché KV queda acotada a un tamaño fijo porque solo mira los últimos <em>W</em> tokens—
+          con solo una fracción reducida de capas de atención global. Por eso, al multiplicar por 8
+          el contexto (de 4 096 a 32 768 tokens), la memoria total estimada apenas sube
+          <strong>+0,36 GiB en E2B</strong> y <strong>+1,42 GiB en E4B</strong>.
+        </p>
+      </div>
+
+      <figure class="screenshot">
+        <img src="assets/img/p14/captura-2-carga.png" alt="Captura de carga de modelo y memoria estimada en LM Studio" />
+        <figcaption>Figura 2. Panel de carga de LM Studio mostrando el ajuste de contexto y memoria estimada.</figcaption>
+      </figure>
+    </section>
+
+    <!-- APARTADO 3 -->
+    <section class="card" id="sec-3">
+      <h2><span class="sec-num">3</span> Benchmark comparativo (5 preguntas × 3 repeticiones)</h2>
+      <p>
+        Pruebas ejecutadas automáticamente mediante <code>material-p14/generar_grafica_p14.py</code>
+        contra <code>http://localhost:1234/v1/chat/completions</code> en modo <em>streaming</em>,
+        con <strong>Temperatura 0</strong>, <strong>Think OFF</strong>
+        (<code>reasoning_effort: "none"</code>, verificado con <code>reasoning_tokens = 0</code> en
+        todas las ejecuciones) y contexto de <code>4 096</code> tokens. Se realizó una llamada de
+        calentamiento previa por modelo para descartar sobrecarga inicial de caché.
+      </p>
+
+      <div class="bars-box">
+        <div class="bar-card">
+          <div class="bar-card-title">Velocidad media de generación (más es mejor)</div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Gemma 4 E2B</span><span>24,54 tok/s</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Gemma 4 E4B</span><span>13,02 tok/s</span></div>
+            <div class="bar-track"><div class="bar-fill secondary" style="width: 53%"></div></div>
+          </div>
+        </div>
+        <div class="bar-card">
+          <div class="bar-card-title">Tiempo hasta el 1.er token (menos es mejor)</div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Gemma 4 E2B</span><span>0,120 s</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 50%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Gemma 4 E4B</span><span>0,238 s</span></div>
+            <div class="bar-track"><div class="bar-fill secondary" style="width: 100%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pregunta (3 ejecuciones/modelo)</th>
+              <th class="num">E2B · 1.er tok</th>
+              <th class="num">E2B · tok/s</th>
+              <th class="num">E2B · Total / tok</th>
+              <th class="num">E4B · 1.er tok</th>
+              <th class="num">E4B · tok/s</th>
+              <th class="num">E4B · Total / tok</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>P1.</strong> Explica en tres frases qué es la fotosíntesis.</td>
+              <td class="num">0,145 s</td>
+              <td class="num">24,18</td>
+              <td class="num">2,75 s (64)</td>
+              <td class="num">0,249 s</td>
+              <td class="num">13,20</td>
+              <td class="num">8,20 s (106)</td>
+            </tr>
+            <tr>
+              <td><strong>P2.</strong> Escribe una lista de cinco consejos para estudiar mejor.</td>
+              <td class="num">0,117 s</td>
+              <td class="num">24,68</td>
+              <td class="num">14,01 s (344)</td>
+              <td class="num">0,233 s</td>
+              <td class="num">13,08</td>
+              <td class="num">37,60 s (489,7)</td>
+            </tr>
+            <tr>
+              <td><strong>P3.</strong> Traduce al inglés: «Mañana tenemos examen de Historia a primera hora».</td>
+              <td class="num">0,120 s</td>
+              <td class="num">24,87</td>
+              <td class="num">3,54 s (86)</td>
+              <td class="num">0,222 s</td>
+              <td class="num">13,17</td>
+              <td class="num">12,22 s (159)</td>
+            </tr>
+            <tr>
+              <td><strong>P4.</strong> Si un tren sale a las 9:40 y tarda 2 horas y 35 minutos, ¿a qué hora llega? Explica el cálculo.</td>
+              <td class="num">0,124 s</td>
+              <td class="num">24,38</td>
+              <td class="num">19,28 s (468)</td>
+              <td class="num">0,269 s</td>
+              <td class="num">12,83</td>
+              <td class="num">28,16 s (359)</td>
+            </tr>
+            <tr>
+              <td><strong>P5.</strong> Escribe un poema de cuatro versos sobre la lluvia.</td>
+              <td class="num">0,093 s</td>
+              <td class="num">24,56</td>
+              <td class="num">2,21 s (53)</td>
+              <td class="num">0,217 s</td>
+              <td class="num">12,83</td>
+              <td class="num">3,18 s (39)</td>
+            </tr>
+            <tr class="summary-row">
+              <td>Media total</td>
+              <td class="num">0,120 s</td>
+              <td class="num">24,54 tok/s</td>
+              <td class="num">8,36 s</td>
+              <td class="num">0,238 s</td>
+              <td class="num">13,02 tok/s</td>
+              <td class="num">17,87 s</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="muted small">
+        Datos brutos completos (30 ejecuciones) guardados en
+        <code>material-p14/resultados_benchmark.json</code>. Gemma 4 E2B resulta aproximadamente
+        <strong>1,88× más rápido en generación</strong> y <strong>1,98× más rápido en el primer token</strong>.
+      </p>
+
+      <figure class="screenshot">
+        <img src="assets/img/p14/benchmark-grupo3.png" alt="Gráfica comparativa de velocidad y tiempo hasta el primer token entre Gemma 4 E2B y E4B" />
+        <figcaption>Figura 3. Gráfica generada por <code>material-p14/generar_grafica_p14.py</code> con las medias reales de las 3 repeticiones por pregunta.</figcaption>
+      </figure>
+    </section>
+
+    <!-- APARTADO 4 -->
+    <section class="card" id="sec-4">
+      <h2><span class="sec-num">4</span> Parámetros de muestreo (solo Gemma 4 E2B)</h2>
+      <p>
+        Prompt utilizado: <em>«Escribe el inicio (unas 4 o 5 frases) de un cuento cuyo objeto central
+        sea un reloj que va hacia atrás.»</em> (<code>Think OFF</code>, <code>max_tokens = 220</code>).
+        Respuestas literales obtenidas desde LM Studio:
+      </p>
+
+      <div class="sample-grid">
+        <div class="sample-box">
+          <div class="sample-box-head">
+            <h4>Temperatura 0.2</h4>
+            <span class="badge badge-info">5,98 s · 143 tok</span>
+          </div>
+          <blockquote>El tic-tac del viejo reloj de pared era una tortura constante, no por el paso del tiempo, sino por su inexorable marcha hacia atrás. No marcaba el presente, sino que retrocedía, deshaciendo los minutos como si el pasado estuviera siendo devuelto a su origen. Lo miraba con una mezcla de fascinación y pavor, sintiendo cómo el aire a su alrededor se volvía denso y ligeramente frío. Cada vez que ajustaba la vista, veía cómo las sombras se alargaban y las conversaciones se revertían a sus palabras iniciales. Era un objeto anómalo, un portal diminuto a una realidad que se negaba a fluir hacia adelante.</blockquote>
+        </div>
+
+        <div class="sample-box">
+          <div class="sample-box-head">
+            <h4>Temperatura 1.0</h4>
+            <span class="badge badge-info">5,02 s · 122 tok</span>
+          </div>
+          <blockquote>El tic-tac del viejo reloj de pared siempre había sido una presencia constante en la habitación, pero esa noche, algo se sentía diferente. No era el ritmo familiar del tiempo, sino una especie de susurro invertido que emanaba de la madera oscura. Al acercarme, noté que la manecilla, en lugar de avanzar, se movía con una melancolía inquietante, retrocediendo lentamente hacia un pasado que no debería existir. Una punzada de frío recorrió mi espalda mientras observaba cómo las horas se deshacían en un torbellino de recuerdos.</blockquote>
+        </div>
+
+        <div class="sample-box">
+          <div class="sample-box-head">
+            <h4>Temperatura 1.6</h4>
+            <span class="badge badge-pending">6,14 s · 148 tok</span>
+          </div>
+          <blockquote>Aquí tienes una opción:
+
+El viejo reloj de pared en la sala de estar no marcaba el tiempo con la cadencia familiar de los segundos, sino que se deslizaba hacia atrás con una lentitud inquietante. Cada tic-tac era un suspiro, una retirada del flujo normal de la realidad, y su esfera de cristal reflejaba un pasado que parecía intentar aferrarse a la existencia. Al principio, pensé que era una simple anomalía, un fallo mecánico, pero pronto descubrí que el reloj no solo medía el pasado, sino que parecía estar devorando el presente a su paso. Una noche, el tic-tac se volvió audible, un eco que me llamó a una verdad que no quería enfrentar.</blockquote>
+        </div>
+
+        <div class="sample-box">
+          <div class="sample-box-head">
+            <h4>Temperatura 1.0 + Top K = 1</h4>
+            <span class="badge badge-ok">5,43 s · 130 tok</span>
+          </div>
+          <blockquote>El tic-tac del viejo reloj de pared era una tortura constante, no por el avance del tiempo, sino por su inexorable retroceso. No marcaba las horas, sino que se deslizaba hacia un pasado que se negaba a soltar. Al tocar su cristal empañado, sentí un escalofrío frío, como si el aire mismo se estuviera volviendo más denso y antiguo. Cada segundo que pasaba en su presencia parecía deshilachar la realidad, arrastrando los momentos hacia un punto de origen incierto. Era un artefacto maldito, un devorador de la linealidad.</blockquote>
+        </div>
+      </div>
+
+      <div class="callout">
+        <p><strong>Efecto de la Temperatura y por qué <code>Top K = 1</code> vuelve determinista la salida</strong></p>
+        <p>
+          La <strong>Temperatura</strong> escala los <em>logits</em> antes de aplicar <em>softmax</em>:
+          valores bajos (<code>0.2</code>) concentran casi toda la probabilidad en los tokens más
+          probables, dando prosa predecible y conservadora; valores altos (<code>1.0</code> y
+          <code>1.6</code>) aplanan la distribución, permitiendo elegir palabras menos habituales
+          (más variedad y, si se sube demasiado, mayor riesgo de deriva o incoherencia; en
+          <code>1.6</code> incluso añadió el preámbulo «Aquí tienes una opción:»).
+        </p>
+        <p>
+          Con <strong><code>Top K = 1</code></strong>, el decodificador descarta todos los tokens
+          candidatos salvo el único con mayor probabilidad en cada paso (<em>greedy decoding</em>).
+          Aunque la Temperatura sea <code>1.0</code>, dividir los <em>logits</em> por una constante
+          positiva no altera cuál ocupa el primer puesto, por lo que el modelo siempre elige
+          exactamente el mismo token y la salida se vuelve <strong>determinista</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- APARTADO 5 -->
+    <section class="card" id="sec-5">
+      <h2><span class="sec-num">5</span> Lectura de documento: <code>reglamento-planetario.txt</code></h2>
+      <p>
+        Prueba realizada sobre <strong>Gemma 4 E2B</strong> (<code>Temperatura 0</code>,
+        <code>Think OFF</code>) proporcionando el texto literal del archivo
+        <code>material-p14/reglamento-planetario.txt</code> en el contexto del sistema.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pregunta</th>
+              <th>Respuesta literal de Gemma 4 E2B</th>
+              <th>Comprobación con el reglamento real</th>
+              <th>Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>(a)</strong> ¿Puede entrar un niño de 7 años solo a la cúpula?</td>
+              <td>«No se permite la entrada una vez empezada la sesión. Además, los menores de 8 años deben ir acompañados de un adulto.»</td>
+              <td><strong>No.</strong> Según el <strong>Art. 5</strong>, los menores de 8 años deben ir acompañados de un adulto. El modelo cita la norma correcta, aunque añade la frase de entrada tardía que no venía al caso.</td>
+              <td><span class="badge badge-ok">Correcto (con ruido)</span></td>
+            </tr>
+            <tr>
+              <td><strong>(b)</strong> ¿Puedo entrar si llego 5 minutos tarde a la sesión?</td>
+              <td>«Si un grupo llega más de 10 minutos tarde a la sesión, pierde la sesión y no se devuelve el importe.»</td>
+              <td><strong>No.</strong> El <strong>Art. 5</strong> indica que <em>«no se permite la entrada una vez empezada la sesión»</em>. El modelo <strong>confundió la norma general con la regla de grupos del Art. 4</strong> (10 min de cortesía para pérdida de importe).</td>
+              <td><span class="badge badge-err">Error (trampa Art. 4)</span></td>
+            </tr>
+            <tr>
+              <td><strong>(c)</strong> ¿Cuántas personas, como máximo, pueden ver las sesiones de un viernes?</td>
+              <td>«El aforo máximo de la cúpula es de 86 personas.»</td>
+              <td><strong>344 personas.</strong> El <strong>Art. 2</strong> indica <strong>4 sesiones diarias</strong> (la de las 18.45 h incluye los viernes) con un aforo de <strong>86 personas</strong> por sesión (<code>4 × 86 = 344</code>). El modelo no multiplicó.</td>
+              <td><span class="badge badge-pending">Incompleto (sin cálculo)</span></td>
+            </tr>
+            <tr>
+              <td><strong>(d)</strong> ¿El planetario dispone de aparcamiento gratuito para coches?</td>
+              <td>«El documento no menciona si el planetario dispone de aparcamiento gratuito para coches.»</td>
+              <td><strong>No aparece en el documento.</strong> Correcto: el modelo evita alucinar e indica explícitamente que la información no figura en el reglamento.</td>
+              <td><span class="badge badge-ok">Correcto</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="screenshot">
+        <img src="assets/img/p14/captura-5-documento.png" alt="Captura de consultas sobre reglamento-planetario.txt en LM Studio" />
+        <figcaption>Figura 4. Preguntas sobre <code>reglamento-planetario.txt</code> ejecutadas en LM Studio con Gemma 4 E2B.</figcaption>
+      </figure>
+    </section>
+
+    <!-- APARTADO 6 -->
+    <section class="card" id="sec-6">
+      <h2><span class="sec-num">6</span> Preset para ASIR (solo Gemma 4 E2B)</h2>
+      <p>
+        System Prompt diseñado para un estudiante de <strong>2.º de ASIR</strong> que despliega
+        servicios en Linux y realiza auditorías básicas de red en entorno de laboratorio:
+      </p>
+
+      <div class="code-wrap">
+        <button class="copy-btn" type="button">Copiar prompt</button>
+        <pre><code>Eres un asistente técnico de laboratorio para un estudiante de 2.º de ASIR especializado en despliegue de servicios en Linux (Debian/Ubuntu Server, systemd, Nginx, Apache, Bind9, DHCP, OpenSSH, nftables/UFW, Docker) y auditoría de redes en entornos autorizados (ip, ss, tcpdump, nmap, dig, curl, journalctl).
+
+Reglas de respuesta:
+1. Prioriza la precisión técnica y las respuestas concisas en español.
+2. Antes de proponer cambios en servicios o cortafuegos, incluye: (a) comprobación previa del estado actual, (b) copia de seguridad del fichero de configuración si aplica, (c) validación de sintaxis (por ejemplo nginx -t o sshd -t) y (d) comando de verificación final.
+3. Si proporcionas comandos, usa bloques bash listos para copiar e indica explícitamente cuándo requieren sudo.
+4. No inventes parámetros, rutas ni salidas de comandos. Si falta información del entorno (distribución, interfaz, subred o puertos), pregúntala brevemente antes de asumirla.
+5. Mantén siempre un enfoque ético y de laboratorio autorizado al explicar herramientas de auditoría o escaneo.</code></pre>
+      </div>
+
+      <figure class="screenshot">
+        <img src="assets/img/p14/captura-6-preset.png" alt="Captura del preset ASIR en LM Studio" />
+        <figcaption>Figura 5. Preset del estudiante de ASIR configurado en LM Studio sobre Gemma 4 E2B.</figcaption>
+      </figure>
+    </section>
+
+    <!-- APARTADO 7 -->
+    <section class="card" id="sec-7">
+      <h2><span class="sec-num">7</span> Experimento Grupo 3: <code>Think OFF</code> vs <code>Think ON</code></h2>
+      <p>
+        Pregunta 4 del benchmark con <strong>Gemma 4 E2B</strong> (<code>Temperatura 0</code>):
+        <em>«Si un tren sale a las 9:40 y tarda 2 horas y 35 minutos, ¿a qué hora llega? Explica el cálculo.»</em>
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modo</th>
+              <th class="num">Tiempo total (s)</th>
+              <th class="num">Tokens totales</th>
+              <th class="num">Tokens razonamiento</th>
+              <th>Resultado final</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Think OFF</strong> (<code>reasoning_effort: "none"</code>)</td>
+              <td class="num"><strong>19,38 s</strong></td>
+              <td class="num"><strong>468</strong></td>
+              <td class="num">0</td>
+              <td><span class="badge badge-ok">12:15 (correcto)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Think ON</strong> (<code>reasoning_effort: "high"</code>)</td>
+              <td class="num"><strong>37,04 s</strong></td>
+              <td class="num"><strong>901</strong></td>
+              <td class="num">535</td>
+              <td><span class="badge badge-ok">12:15 (correcto)</span></td>
+            </tr>
+            <tr class="summary-row">
+              <td>Diferencia (ON vs OFF)</td>
+              <td class="num">+17,66 s (+91,1 %)</td>
+              <td class="num">+433 (+92,5 %)</td>
+              <td class="num">+535 tok</td>
+              <td>Misma exactitud</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Extracto del razonamiento interno (<code>Think ON</code>)</h3>
+      <p class="small muted">
+        535 tokens de razonamiento generados en inglés antes de formular la respuesta final en español:
+      </p>
+      <div class="code-wrap">
+        <pre><code>Here's a thinking process to solve the time problem:
+1. Understand the Goal: The request asks for the arrival time of a train, given its departure time and travel duration.
+2. Identify the Given Information: Departure time: 9:40 | Travel time: 2 horas y 35 minutos
+...
+5. Perform the Second Addition: 40 + 35 = 75 min = 1 h y 15 min -> 11 + 1 = 12 -> Result: 12:15
+6. Review and Final Check: 9:40 + 2h = 11:40; 11:40 + 35min = 12:15.
+7. Formulate the Explanation (in Spanish).</code></pre>
+      </div>
+
+      <div class="callout">
+        <p>Conclusion del experimento</p>
+        <p>
+          Para un problema tan facil como el del tren activar el modo Think no merece nada la pena porque casi dobla el tiempo que tarda pasando de 19,38 segundos a 37,04 segundos y tambien genera casi el doble de tokens de 468 a 901 para al final dar exactamente la misma respuesta de las 12:15. Al final en mi portatil es mucho mejor dejarlo desactivado para cosas rapidas del dia a dia y solo ponerlo si le boy a pedir algo mas lioso donde de verdad tenga que pensar antes de contestar.
+        </p>
+      </div>
+
+      <figure class="screenshot">
+        <img src="assets/img/p14/captura-7-experimento.png" alt="Captura comparando Think OFF y Think ON en la pregunta del tren" />
+        <figcaption>Figura 6. Comparativa visual de <code>Think OFF</code> vs <code>Think ON</code> en LM Studio.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ANÁLISIS FINAL -->
+    <section class="card" id="sec-final">
+      <h2><span class="sec-num">★</span> Análisis final (máximo 250 palabras)</h2>
+      <div class="analysis-box">
+        <p>
+          En mi portatil con el Ryzen 7 5825U la grafica integrada Radeon y 30 GiB de RAM los dos modelos de Gemma 4 cargan sin problema incluso subiendo el contexto a 32768 tokens. El E2B solo sube de 4,38 a 4,74 GiB y el E4B de 6,41 a 7,83 GiB porque no guarda todo el contexto en todas las capas.
+        </p>
+        <p>
+          Donde si que se nota mucho la diferencia es en la velocidad. En las pruebas el Gemma 4 E2B va a 24,54 tokens por segundo de media y tarda 0,120 segundos en sacar el primer token mientras que el E4B baja a 13,02 tokens por segundo y tarda 0,238 segundos. Basicamente el pequeño va casi el doble de rapido y al no tener grafica dedicada en el portatil se agradece bastante.
+        </p>
+        <p>
+          Asi que para el dia a dia en clase me quedo con Gemma 4 E2B con el Think desactivado para dudas rapidas traducir o usar mi preset de comandos de ASIR. Eso si con el reglamento del planetario se vio que aveces patina un poco con las normas porque mezclo lo de los 10 minutos de los grupos y tampoco multiplico las 4 sesiones por 86 personas. Cuando necesite leer textos mas largos o algo mas complicado y no me importe esperar un poco mas usare el E4B o activare el Think solo para esa consulta porque si no tarda casi el doble pasando de 19,38 a 37,04 segundos.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <footer>
+    David Mendo · 2.º ASIR · Grupo 3 · Práctica 14 (Gemma 4 E2B &amp; E4B en LM Studio sobre Kubuntu 26.04.1 LTS)
+  </footer>
+
+  <script>
+    // Tema claro / oscuro persistente
+    (function () {
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+      const btn = document.getElementById("theme-toggle");
+      function updateIcon() {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+      }
+      updateIcon();
+      if (btn) {
+        btn.addEventListener("click", () => {
+          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          const next = isDark ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          localStorage.setItem("theme", next);
+          updateIcon();
+        });
+      }
+
+      // Barra de progreso de lectura
+      const bar = document.getElementById("progress-bar");
+      if (bar) {
+        window.addEventListener("scroll", () => {
+          const h = document.documentElement;
+          const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+          bar.style.width = Math.min(100, Math.max(0, pct)) + "%";
+        }, { passive: true });
+      }
+
+      // Botón copiar en bloques de código
+      document.querySelectorAll(".copy-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const code = b.parentElement.querySelector("code").innerText;
+          navigator.clipboard.writeText(code).then(() => {
+            const prev = b.textContent;
+            b.textContent = "¡Copiado!";
+            setTimeout(() => (b.textContent = prev), 1600);
+          });
+        });
+      });
+
+      // Lightbox para ampliar capturas y gráficas
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lightbox-img");
+      if (lb && lbImg) {
+        document.querySelectorAll("figure.screenshot img").forEach((img) => {
+          img.addEventListener("click", () => {
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add("open");
+          });
+        });
+        lb.addEventListener("click", () => lb.classList.remove("open"));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") lb.classList.remove("open");
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
